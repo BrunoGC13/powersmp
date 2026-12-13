@@ -1,5 +1,5 @@
 name: powersmp
-version: '1.0'
+version: '${version}'
 main: net.tgc.powersmp.Main
 api-version: '1.21'
 authors: [ TheGamerCrew (BrunoGC13) ]
@@ -78,6 +78,14 @@ permissions:
 
   powersmp.commands.quests:
     description: Allows opening the quest menu
+    default: true
+
+  powersmp.worldevent.admin:
+    description: Allows starting and stopping world events
+    default: op
+
+  powersmp.commands.streak:
+    description: Allows viewing and claiming login streak rewards
     default: true
 
   powersmp.commands.skills:

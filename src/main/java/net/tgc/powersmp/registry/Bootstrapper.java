@@ -9,14 +9,13 @@ import io.papermc.paper.registry.keys.EnchantmentKeys;
 import io.papermc.paper.registry.keys.tags.ItemTypeTagKeys;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.tgc.powersmp.Main;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.EquipmentSlotGroup;
 
 @SuppressWarnings("UnstableApiUsage")
 public class Bootstrapper implements PluginBootstrap {
     MiniMessage mm = MiniMessage.miniMessage();
-    private final Main plugin = Main.getInstance();
 
     @Override
     public void bootstrap(final BootstrapContext ctx) {
@@ -55,8 +54,12 @@ public class Bootstrapper implements PluginBootstrap {
                 .filter(EnchantmentKeys.SHARPNESS)
         );
 
-        ConfigurationSection enchants = plugin.getEnchantsData().getConfigurationSection("enchants");
-        assert enchants != null;
+        // The plugin instance does not exist yet at this point, so the file is read directly.
+        ConfigurationSection enchants = YamlConfiguration
+                .loadConfiguration(ctx.getDataDirectory().resolve("enchants.yml").toFile())
+                .getConfigurationSection("enchants");
+        if (enchants == null) return;
+
         for (String key : enchants.getKeys(false)) {
             TypedKey enchant = EnchantmentKeys.create(Key.key("minecraft", enchants.getString(key + ".name")));
             ctx.getLifecycleManager().registerEventHandler(RegistryEvents.ENCHANTMENT.entryAdd()

@@ -63,7 +63,11 @@ import net.tgc.powersmp.menus.shop.ButcherMenu;
 import net.tgc.powersmp.menus.shop.FarmerShop;
 import net.tgc.powersmp.menus.shop.LogsMenu;
 import net.tgc.powersmp.menus.shop.StrongholdShopMenu;
-import net.tgc.powersmp.menus.skills.SkillsMenu;
+import net.tgc.powersmp.menus.dialog.SkillsDialog;
+import net.tgc.powersmp.events.WorldEventManager;
+import net.tgc.powersmp.item.event.*;
+import net.tgc.powersmp.listener.dialogs.MenuDialogListener;
+import net.tgc.powersmp.streak.LoginStreakManager;
 import net.tgc.powersmp.objectives.NpcAssignmentListener;
 import net.tgc.powersmp.menus.MenuRegistry;
 import net.tgc.powersmp.menus.TestMenu;
@@ -178,6 +182,8 @@ public final class Main extends JavaPlugin {
     private LuckPerms luckPermsApi;
     private LocationManager locationManager;
     private AFKManager afkManager;
+    private WorldEventManager worldEventManager;
+    private LoginStreakManager loginStreakManager;
 
     private File specialLocationsFile;
     private FileConfiguration specialLocationsData;
@@ -299,7 +305,7 @@ public final class Main extends JavaPlugin {
         MenuRegistry.register("profile", (viewer, target) -> new ProfileMenu(target));
         MenuRegistry.register("quests",  (viewer, target) -> new QuestTreeMenu(target, qs));
         MenuRegistry.register("test",    (viewer, target) -> new TestMenu());
-        MenuRegistry.register("skills_menu", (viewer, target) -> new SkillsMenu(this));
+        MenuRegistry.registerDialog("skills_menu", (viewer, target) -> new SkillsDialog(this, viewer));
         MenuRegistry.register("gem_master_menu", (viewer, target) -> new GemMasterMenu(target, coinsEconomy));
         MenuRegistry.register("stronghold_shop", (viewer, target) ->
                 new StrongholdShopMenu(this, coinsEconomy));
@@ -443,6 +449,14 @@ public final class Main extends JavaPlugin {
         PowerSMPAPI.registerItem(ruby);
         PowerSMPAPI.registerItem(eliasPendant);
         PowerSMPAPI.registerItem(heartItem);
+
+        // --- Items from world events ---
+        PowerSMPAPI.registerAbility(new DreadShroudAbility());
+        PowerSMPAPI.registerAbility(new StarfallAbility());
+        PowerSMPAPI.registerItem(new DreadShard(this));
+        PowerSMPAPI.registerItem(new MeteoriteCore(this));
+        PowerSMPAPI.registerItem(new DreadTalisman(this));
+        PowerSMPAPI.registerItem(new StarcallerStaff(this));
 
         // --- Weapons ---
         EmberBlade emberBlade = new EmberBlade(this);
@@ -651,6 +665,15 @@ public final class Main extends JavaPlugin {
         afkManager = new AFKManager(this);
         getServer().getPluginManager().registerEvents(afkManager, this);
 
+        worldEventManager = new WorldEventManager(this);
+        commandManager.registerCommand("worldevent", "Manage world events", List.of("wevent"), new WorldEventCommand(this));
+
+        loginStreakManager = new LoginStreakManager(this);
+        commandManager.registerCommand("streak", "See and claim your login rewards", List.of("daily"), new StreakCommand(this));
+
+        getServer().getPluginManager().registerEvents(new ArmorSetListener(this), this);
+        getServer().getPluginManager().registerEvents(new MenuDialogListener(this), this);
+
         getLogger().info("NMS running...");
 
         getLogger().info("PowerSMP API enabled.");
@@ -696,6 +719,14 @@ public final class Main extends JavaPlugin {
                             + e.getMessage()
             );
         }
+    }
+
+    public WorldEventManager getWorldEventManager() {
+        return worldEventManager;
+    }
+
+    public LoginStreakManager getLoginStreakManager() {
+        return loginStreakManager;
     }
 
     public AFKManager getAfkManager() {
@@ -809,6 +840,7 @@ public final class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (worldEventManager != null) worldEventManager.shutdown();
         if (dungeonLootManager != null) dungeonLootManager.removeAll();
         savePlayerData();
         saveQuestData();

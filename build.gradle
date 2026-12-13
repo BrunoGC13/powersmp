@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'net.tgc'
-version = '2.0'
+version = findProperty('buildVersion') ?: '2.0'
 
 repositories {
     mavenCentral()

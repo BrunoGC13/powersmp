@@ -7,6 +7,10 @@ import net.tgc.powersmp.api.item.CustomItemRegistry;
 import net.tgc.powersmp.item.HeartItem;
 import net.tgc.powersmp.item.armor.EnforcedDiamondArmor;
 import net.tgc.powersmp.item.armor.KineticArmor;
+import net.tgc.powersmp.item.event.DreadShard;
+import net.tgc.powersmp.item.event.DreadTalisman;
+import net.tgc.powersmp.item.event.MeteoriteCore;
+import net.tgc.powersmp.item.event.StarcallerStaff;
 import net.tgc.powersmp.item.gems.EscapeGem;
 import net.tgc.powersmp.item.gems.FireballItem;
 import net.tgc.powersmp.item.gems.NoCooldownGem;
@@ -66,6 +70,20 @@ public final class PowerSMPRecipes {
             plugin.getLogger().log(
                     Level.SEVERE,
                     "[Recipes] Failed to register Nether recipes.",
+                    exception
+            );
+        }
+
+        try {
+            registerEventRecipes();
+
+            plugin.getLogger().info(
+                    "[Recipes] Event recipes registered."
+            );
+        } catch (Exception exception) {
+            plugin.getLogger().log(
+                    Level.SEVERE,
+                    "[Recipes] Failed to register event recipes.",
                     exception
             );
         }
@@ -320,6 +338,42 @@ public final class PowerSMPRecipes {
                 'P',
                 Material.ECHO_SHARD,
                 'E'
+        );
+    }
+
+    private void registerEventRecipes() {
+        registerShaped(
+                "dread_talisman",
+                customResult(new DreadTalisman(plugin)),
+                new String[]{
+                        " S ",
+                        "SES",
+                        " S "
+                },
+                RecType.WEAPON,
+
+                exact(new DreadShard(plugin)),
+                'S',
+
+                Material.ENDER_PEARL,
+                'E'
+        );
+
+        registerShaped(
+                "starcaller_staff",
+                customResult(new StarcallerStaff(plugin)),
+                new String[]{
+                        "MMM",
+                        " B ",
+                        " B "
+                },
+                RecType.WEAPON,
+
+                exact(new MeteoriteCore(plugin)),
+                'M',
+
+                Material.BLAZE_ROD,
+                'B'
         );
     }
 

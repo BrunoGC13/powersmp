@@ -1,0 +1,90 @@
+# World events. Reload with /worldevent reload, test with /worldevent start <event>.
+enabled: true
+
+# Time between two events. It only counts while min-players are online.
+interval-minutes:
+  min: 45
+  max: 90
+min-players: 2
+
+# The sky changes this many seconds before an event begins.
+warmup-seconds: 30
+
+# Reward format:
+#   coins:      random amount between min and max
+#   guaranteed: items everyone gets
+#   rolls:      how many random items are picked from "loot"
+#   loot:       possible items, a higher weight makes one more likely
+# Items are vanilla names (DIAMOND) or custom ones (powersmp:ruby).
+
+events:
+  hunt:
+    # Chance compared to other events. 0 = only by command.
+    weight: 10
+    duration-seconds: 900
+    # New players are never picked as prey.
+    min-target-level: 3
+    min-hunters: 1
+    # How often everyone learns where the prey is.
+    reveal-interval-seconds: 60
+    # Total time the prey may be offline, AFK, in a safe zone or in another world.
+    hide-limit-seconds: 60
+    # No bounty if killer and prey share an IP address (second accounts, but also siblings).
+    block-same-ip: true
+
+    hunter-reward:
+      coins: {min: 400, max: 800}
+      rolls: 2
+      loot:
+        - {item: DIAMOND, min: 3, max: 6, weight: 10}
+        - {item: GOLDEN_APPLE, min: 2, max: 4, weight: 10}
+        - {item: "powersmp:kinetic_shard", min: 3, max: 6, weight: 8}
+        - {item: "powersmp:ruby", min: 2, max: 4, weight: 6}
+        - {item: NETHERITE_SCRAP, min: 1, max: 2, weight: 3}
+
+    # powersmp:dread_shard should only be given out here. That makes surviving special.
+    survivor-reward:
+      coins: {min: 500, max: 900}
+      guaranteed:
+        - {item: "powersmp:dread_shard", min: 2, max: 3}
+      rolls: 1
+      loot:
+        - {item: GOLDEN_APPLE, min: 2, max: 4, weight: 10}
+        - {item: DIAMOND, min: 3, max: 6, weight: 8}
+        - {item: TOTEM_OF_UNDYING, min: 1, max: 1, weight: 2}
+
+  meteor_shower:
+    weight: 10
+    duration-seconds: 300
+    seconds-between: {min: 8, max: 20}
+    # Distance to the player it falls near, in blocks.
+    distance: {min: 20, max: 70}
+    max-active: 12
+    # How long a landed meteor stays.
+    lifetime-seconds: 240
+    # Pickaxe hits needed to break it. Everyone who helps gets their own loot.
+    hits: 12
+    giant-chance: 0.1
+    giant-hits: 40
+
+    reward:
+      coins: {min: 0, max: 0}
+      rolls: 2
+      loot:
+        - {item: RAW_IRON, min: 4, max: 10, weight: 14}
+        - {item: RAW_GOLD, min: 3, max: 7, weight: 10}
+        - {item: OBSIDIAN, min: 2, max: 5, weight: 8}
+        - {item: "powersmp:meteorite_core", min: 1, max: 1, weight: 8}
+        - {item: DIAMOND, min: 1, max: 2, weight: 5}
+        - {item: "powersmp:resonite_crystal_fragment", min: 1, max: 2, weight: 5}
+
+    giant-reward:
+      coins: {min: 100, max: 250}
+      guaranteed:
+        - {item: "powersmp:meteorite_core", min: 1, max: 2}
+      rolls: 3
+      loot:
+        - {item: DIAMOND, min: 2, max: 4, weight: 10}
+        - {item: RAW_GOLD, min: 6, max: 12, weight: 8}
+        - {item: "powersmp:kinetic_shard", min: 1, max: 3, weight: 6}
+        - {item: NETHERITE_SCRAP, min: 1, max: 1, weight: 3}

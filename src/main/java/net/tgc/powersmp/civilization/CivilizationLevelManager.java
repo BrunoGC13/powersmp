@@ -43,6 +43,7 @@ public class CivilizationLevelManager implements Listener {
             OfflinePlayer p = Bukkit.getOfflinePlayer(member);
             plugin.getCoinsEconomy().depositPlayer(p, coins);
             Player onlinePlayer = Bukkit.getPlayer(member);
+            if (onlinePlayer == null) continue; // offline members still get their coins
             onlinePlayer.sendMessage(MiniMessage.miniMessage().deserialize("<gray>[<yellow>Civilization<gray>] <white>Your civilization has reached level <green>" + newLevel + " <white>and you gained <yellow>" + coins + " Coins!"));
         }
 

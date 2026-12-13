@@ -1,0 +1,53 @@
+# Login streak rewards, shown to players in /streak. Changes need a server restart.
+enabled: true
+
+# How many days in a row a player may miss without losing the streak.
+grace-days: 1
+
+# When a new day starts, e.g. Europe/Berlin. Empty = timezone of the server.
+timezone: ""
+
+# The reward format is explained in events.yml.
+milestones:
+  3:
+    coins: {min: 100, max: 100}
+    guaranteed:
+      - {item: COOKED_BEEF, min: 16, max: 16}
+  5:
+    coins: {min: 200, max: 200}
+    guaranteed:
+      - {item: IRON_INGOT, min: 16, max: 16}
+  10:
+    coins: {min: 400, max: 400}
+    guaranteed:
+      - {item: DIAMOND, min: 3, max: 3}
+      - {item: EXPERIENCE_BOTTLE, min: 16, max: 16}
+  15:
+    coins: {min: 600, max: 600}
+    guaranteed:
+      - {item: "powersmp:kinetic_shard", min: 4, max: 4}
+  20:
+    coins: {min: 900, max: 900}
+    guaranteed:
+      - {item: "powersmp:resonite_crystal", min: 2, max: 2}
+  25:
+    coins: {min: 1200, max: 1200}
+    guaranteed:
+      - {item: "powersmp:ruby", min: 4, max: 4}
+      - {item: GOLDEN_APPLE, min: 4, max: 4}
+  30:
+    coins: {min: 2000, max: 2000}
+    guaranteed:
+      - {item: "powersmp:meteorite_core", min: 1, max: 1}
+      - {item: DIAMOND, min: 8, max: 8}
+
+# After the last milestone there is a reward every few days.
+repeat:
+  every: 5
+  reward:
+    coins: {min: 1000, max: 1500}
+    rolls: 2
+    loot:
+      - {item: DIAMOND, min: 3, max: 6, weight: 10}
+      - {item: "powersmp:kinetic_shard", min: 3, max: 6, weight: 8}
+      - {item: "powersmp:ruby", min: 2, max: 4, weight: 6}
