@@ -1,0 +1,52 @@
+# Settings for civilizations. Changes need a server restart.
+
+founding:
+  cost: 50000
+  # Worlds where a civilization may stand.
+  worlds: [world]
+  # Distance to the world spawn, in blocks.
+  distance-from-spawn: 200
+  # No siege is possible for this long after founding.
+  protection-hours: 24
+
+members:
+  max: 20
+
+# The land reaches this many blocks from the chest in every direction.
+land:
+  radius: 50
+  radius-per-level: 5
+  max-radius: 100
+
+levels:
+  # Every level and skill level of a member gives 1 XP.
+  xp: 50
+  # Each member gets this many coins times the new level.
+  coins: 2500
+
+towers:
+  slots: 2
+  slots-per-level: 1
+  max-slots: 12
+  # A tower that was beaten down repairs itself after this time.
+  repair-seconds: 300
+  # How long someone who attacked stays a target.
+  hostile-seconds: 60
+  types:
+    archer: {price: 5000, health: 15, range: 28, cooldown: 2.0, damage: 4}
+    cannon: {price: 12000, health: 25, range: 32, cooldown: 6.0, damage: 8}
+    magic: {price: 9000, health: 15, range: 20, cooldown: 4.0, damage: 3}
+
+siege:
+  # How close to the chest the siege cannon must stand.
+  radius: 6
+  fuse-seconds: 45
+  # Hits needed to break the cannon before it fires.
+  cannon-health: 20
+  # Only allow a siege while a member of the defenders is online.
+  require-defender-online: true
+
+war:
+  duration-hours: 24
+  # Pause before a civilization can be in a war again.
+  cooldown-hours: 12

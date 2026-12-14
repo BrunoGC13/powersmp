@@ -8,11 +8,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
+import net.tgc.powersmp.Main;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 public class MaterialDropListener implements Listener {
+    private final Main plugin;
 
     private final NamespacedKey kineticShardKey;
     private final NamespacedKey resoniteCrystalFragmentKey;
@@ -20,7 +21,8 @@ public class MaterialDropListener implements Listener {
     private final NamespacedKey rubyKey;
     private final NamespacedKey primalEmberKey;
 
-    public MaterialDropListener(Plugin plugin) {
+    public MaterialDropListener(Main plugin) {
+        this.plugin = plugin;
         this.kineticShardKey =
                 new NamespacedKey(plugin, "kinetic_shard");
 
@@ -216,6 +218,8 @@ public class MaterialDropListener implements Listener {
         if (item == null) {
             return;
         }
+
+        plugin.getMoments().found(event.getPlayer(), item, event.getBlock().getLocation().toCenterLocation());
 
         event.getPlayer()
                 .getInventory()

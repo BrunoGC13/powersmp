@@ -84,6 +84,14 @@ permissions:
     description: Allows starting and stopping world events
     default: op
 
+  powersmp.commands.trophies:
+    description: Allows viewing your trophies
+    default: true
+
+  powersmp.trophies.admin:
+    description: Allows turning and removing trophies of other players
+    default: op
+
   powersmp.commands.streak:
     description: Allows viewing and claiming login streak rewards
     default: true
@@ -131,6 +139,10 @@ permissions:
   powersmp.command.civilization.join:
     description: Allows joining a civilization
     default: true
+
+  powersmp.command.civilization.admin:
+    description: Allows /civ admin disband <name>
+    default: op
 
   # ─────────────────────────────────────────────
   # Fast travel

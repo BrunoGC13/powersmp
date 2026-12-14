@@ -158,6 +158,9 @@ public class OrderManager {
 
         order.deliver(accepted);
         saveOrders();
+        if (order.isComplete()) {
+            plugin.getMoments().orderFilled(order.getBuyer(), order.getItem().effectiveName(), order.getAmount());
+        }
 
         return new OrderResult(order, OrderResultType.SUCCESS);
     }

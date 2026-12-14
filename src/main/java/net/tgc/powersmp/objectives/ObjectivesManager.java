@@ -521,6 +521,14 @@ public class ObjectivesManager {
         return null;
     }
 
+    /** Steps the player had to do something for. */
+    private static boolean isTask(NpcStepType type) {
+        return switch (type) {
+            case DIALOGUE, REWARD, GRANT_PERMISSION, TALK_TO_NPC -> false;
+            default -> true;
+        };
+    }
+
     private void advance(Player player, String questId, List<NpcStep> steps, int currentIdx) {
         int nextIdx = currentIdx + 1;
         questSteps.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(questId, nextIdx);
@@ -533,7 +541,15 @@ public class ObjectivesManager {
         }
         // ────────────────────────────────────────────────────
 
-        if (nextIdx >= steps.size()) {
+        boolean finished = nextIdx >= steps.size();
+        // Assignments that are only talking need no celebration.
+        if (finished && steps.stream().anyMatch(step -> step.type != NpcStepType.DIALOGUE)) {
+            plugin.getMoments().questDone(player);
+        } else if (isTask(steps.get(currentIdx).type)) {
+            plugin.getMoments().objectiveDone(player);
+        }
+
+        if (finished) {
             if (plugin.isDebugMode()) {
                 plugin.getLogger().info("[Assignments] " + player.getName() + " finished all steps for " + questId);
             }
@@ -590,6 +606,7 @@ public class ObjectivesManager {
                 advance(killer, questId, steps, currentIdx);
             } else {
                 setKillProgress(uuid, questId, progress);
+                plugin.getMoments().halfway(killer, progress - 1, progress, step.requiredKills);
                 killer.sendMessage(MM.deserialize(
                         "<grey>[<gold>Assignment<grey>] <reset><white>Kill progress: <yellow>"
                         + progress + "<white>/<yellow>" + step.requiredKills + " <white>" + step.mobName));
@@ -632,7 +649,10 @@ public class ObjectivesManager {
         list.stream()
             .filter(o -> o.getId().equals(objectiveId) && !o.isCompleted())
             .findFirst()
-            .ifPresent(o -> o.complete(player));
+            .ifPresent(o -> {
+                o.complete(player);
+                plugin.getMoments().objectiveDone(player);
+            });
     }
 
     /** Returns the highest-priority incomplete active Objective for this player. */
@@ -703,6 +723,7 @@ public class ObjectivesManager {
         if (hasReward(player, questId)) return;
         rewarded.computeIfAbsent(player.getUniqueId(), k -> new HashSet<>()).add(questId);
         player.sendMessage("§aQuest completed! Reward given.");
+        plugin.getMoments().questDone(player);
         savePlayer(player);
     }
 

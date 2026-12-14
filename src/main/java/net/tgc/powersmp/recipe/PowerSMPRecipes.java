@@ -4,6 +4,7 @@ import net.tgc.powersmp.Main;
 import net.tgc.powersmp.api.PowerSMPAPI;
 import net.tgc.powersmp.api.item.CustomItem;
 import net.tgc.powersmp.api.item.CustomItemRegistry;
+import net.tgc.powersmp.civilization.siege.SiegeCannonItem;
 import net.tgc.powersmp.item.HeartItem;
 import net.tgc.powersmp.item.armor.EnforcedDiamondArmor;
 import net.tgc.powersmp.item.armor.KineticArmor;
@@ -76,6 +77,7 @@ public final class PowerSMPRecipes {
 
         try {
             registerEventRecipes();
+            registerSiegeRecipes();
 
             plugin.getLogger().info(
                     "[Recipes] Event recipes registered."
@@ -374,6 +376,25 @@ public final class PowerSMPRecipes {
 
                 Material.BLAZE_ROD,
                 'B'
+        );
+    }
+
+    private void registerSiegeRecipes() {
+        registerShaped(
+                "siege_cannon",
+                customResult(new SiegeCannonItem(plugin)),
+                new String[]{
+                        " N ",
+                        "NCN",
+                        " N "
+                },
+                RecType.WEAPON,
+
+                Material.NETHERITE_BLOCK,
+                'N',
+
+                Material.END_CRYSTAL,
+                'C'
         );
     }
 

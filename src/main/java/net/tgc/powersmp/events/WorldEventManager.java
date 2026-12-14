@@ -125,7 +125,7 @@ public final class WorldEventManager {
 
     public void shutdown() {
         cancel();
-        sky.resetAll();
+        sky.shutdown();
         meteors.removeAll();
     }
 

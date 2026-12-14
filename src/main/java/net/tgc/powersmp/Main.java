@@ -12,11 +12,10 @@ import net.tgc.powersmp.ability.*;
 import net.tgc.powersmp.api.PowerSMPAPI;
 import net.tgc.powersmp.api.command.ApiCommand;
 import net.tgc.powersmp.api.item.CustomItemRegistry;
-import net.tgc.powersmp.civilization.CivilizationLevelManager;
-import net.tgc.powersmp.civilization.CivilizationManager;
-import net.tgc.powersmp.civilization.CivilizationRegistry;
-import net.tgc.powersmp.civilization.defense.DefenseEventListener;
-import net.tgc.powersmp.civilization.defense.DefenseSystem;
+import net.tgc.powersmp.civilization.CivilizationSystem;
+import net.tgc.powersmp.civilization.defense.TowerItem;
+import net.tgc.powersmp.civilization.defense.TowerTypes;
+import net.tgc.powersmp.civilization.siege.SiegeCannonItem;
 import net.tgc.powersmp.command.*;
 import net.tgc.powersmp.command.dialogs.FastTravelCommand;
 import net.tgc.powersmp.command.dialogs.FastTravelListener;
@@ -68,6 +67,10 @@ import net.tgc.powersmp.events.WorldEventManager;
 import net.tgc.powersmp.item.event.*;
 import net.tgc.powersmp.listener.dialogs.MenuDialogListener;
 import net.tgc.powersmp.streak.LoginStreakManager;
+import net.tgc.powersmp.trophy.TrophyManager;
+import net.tgc.powersmp.moments.MomentListener;
+import net.tgc.powersmp.moments.Moments;
+import net.tgc.powersmp.command.TrophyCommand;
 import net.tgc.powersmp.objectives.NpcAssignmentListener;
 import net.tgc.powersmp.menus.MenuRegistry;
 import net.tgc.powersmp.menus.TestMenu;
@@ -129,10 +132,7 @@ public final class Main extends JavaPlugin {
     private CoinsEconomy coinsEconomy;
     private MobSpawnAreasManager mobSpawnAreasManager;
     private SellManager sellManager;
-    private CivilizationManager civilizationManager;
-    private CivilizationRegistry civilizationRegistry;
-    private CivilizationLevelManager civilizationLevelManager;
-    private DefenseSystem defenseSystem;
+    private CivilizationSystem civilizations;
     private TPAManager tpaManager;
 //    private PrtSell prtSell;
 
@@ -146,8 +146,6 @@ public final class Main extends JavaPlugin {
     private File areasDataFile;
     private File sellPricesDataFile;
     private File banksFile;
-    private File civilizationFile;
-    private File warsFile;
     private File ordersFile;
     private File itemOwnerShipFile;
     private File networthFile;
@@ -157,8 +155,6 @@ public final class Main extends JavaPlugin {
     private FileConfiguration areasData;
     private FileConfiguration sellPricesData;
     private FileConfiguration banksData;
-    private FileConfiguration civiliazationData;
-    private FileConfiguration warsData;
     private FileConfiguration ordersData;
     private FileConfiguration itemOwnerShipData;
     private FileConfiguration networthData;
@@ -184,6 +180,8 @@ public final class Main extends JavaPlugin {
     private AFKManager afkManager;
     private WorldEventManager worldEventManager;
     private LoginStreakManager loginStreakManager;
+    private TrophyManager trophyManager;
+    private Moments moments;
 
     private File specialLocationsFile;
     private FileConfiguration specialLocationsData;
@@ -202,8 +200,6 @@ public final class Main extends JavaPlugin {
         saveResource("dungeon_players.yml", false);
         saveResource("sell_prices.yml", false);
         saveResource("banks.yml", false);
-        saveResource("civilizations.yml", false);
-        saveResource("wars.yml", false);
         saveResource("item_ownership.yml", false);
         saveResource("networth.yml", false);
         saveResource("special_locations.yml", false);
@@ -236,12 +232,6 @@ public final class Main extends JavaPlugin {
 
         banksFile = new File(getDataFolder(), "banks.yml");
         banksData = YamlConfiguration.loadConfiguration(banksFile);
-
-        civilizationFile = new File(getDataFolder(), "civilizations.yml");
-        civiliazationData = YamlConfiguration.loadConfiguration(civilizationFile);
-
-        warsFile = new File(getDataFolder(), "wars.yml");
-        warsData = YamlConfiguration.loadConfiguration(warsFile);
 
         ordersFile = new File(getDataFolder(), "orders.yml");
         ordersData = YamlConfiguration.loadConfiguration(ordersFile);
@@ -293,6 +283,8 @@ public final class Main extends JavaPlugin {
 
         // Init singletons
         PlayerDataManager.getInstance().init(this);
+        moments = new Moments(this);
+        getServer().getPluginManager().registerEvents(new MomentListener(this), this);
         CustomItemRegistry.getInstance().setPlugin(this);
 
         commandManager = new CommandManager(this);
@@ -458,6 +450,10 @@ public final class Main extends JavaPlugin {
         PowerSMPAPI.registerItem(new DreadTalisman(this));
         PowerSMPAPI.registerItem(new StarcallerStaff(this));
 
+        // --- Civilizations ---
+        PowerSMPAPI.registerItem(new SiegeCannonItem(this));
+        TowerTypes.all().forEach(type -> PowerSMPAPI.registerItem(new TowerItem(this, type)));
+
         // --- Weapons ---
         EmberBlade emberBlade = new EmberBlade(this);
         VoidScythe voidScythe = new VoidScythe(this);
@@ -588,19 +584,7 @@ public final class Main extends JavaPlugin {
             }
         });
 
-        civilizationRegistry = new CivilizationRegistry(this);
-        civilizationManager = new CivilizationManager(this);
-
-        civilizationLevelManager = new CivilizationLevelManager(this);
-
-        // Initialize defense system
-        defenseSystem = new DefenseSystem(this);
-
-        // Register event listener
-        getServer().getPluginManager().registerEvents(new DefenseEventListener(this), this);
-
-        // Setup defenses for existing civilizations
-        // civilizationRegistry.setupExistingCivilizationDefense();
+        civilizations = new CivilizationSystem(this);
         registerCommand("civilization", List.of("civ"), new CivilizationCommand(this));
 
         commandManager.registerCommand("withdrawhearts", "Withdraws hearts", List.of("whearts", "wh"), new WithdrawHeartsCommand(this));
@@ -671,6 +655,9 @@ public final class Main extends JavaPlugin {
         loginStreakManager = new LoginStreakManager(this);
         commandManager.registerCommand("streak", "See and claim your login rewards", List.of("daily"), new StreakCommand(this));
 
+        trophyManager = new TrophyManager(this);
+        commandManager.registerCommand("trophies", "See your trophies and bonuses", List.of("trophy"), new TrophyCommand(this));
+
         getServer().getPluginManager().registerEvents(new ArmorSetListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuDialogListener(this), this);
 
@@ -729,6 +716,14 @@ public final class Main extends JavaPlugin {
         return loginStreakManager;
     }
 
+    public Moments getMoments() {
+        return moments;
+    }
+
+    public TrophyManager getTrophyManager() {
+        return trophyManager;
+    }
+
     public AFKManager getAfkManager() {
         return afkManager;
     }
@@ -773,25 +768,12 @@ public final class Main extends JavaPlugin {
         return dungeonAreaManager;
     }
 
-    public CivilizationLevelManager getCivilizationLevelManager() {
-        return civilizationLevelManager;
-    }
-
-    public String getPlayerCivilization(UUID playerId) {
-        // Your existing method to get player's civilization
-        return civilizationManager.getPlayerCivilization(playerId);
+    public CivilizationSystem getCivilizations() {
+        return civilizations;
     }
 
     public CoinsEconomy getCoinsEconomy() {
         return coinsEconomy;
-    }
-
-    public CivilizationManager getCivilizationManager() {
-        return civilizationManager;
-    }
-
-    public CivilizationRegistry getCivilizationRegistry() {
-        return civilizationRegistry;
     }
 
     public DungeonPlayerData getDungeonPlayerData() {
@@ -810,21 +792,9 @@ public final class Main extends JavaPlugin {
         return enchantsData;
     }
 
-    public FileConfiguration getWarsData() {
-        return warsData;
-    }
-
     public void saveDungeonProgressData() {
         try {
             dungeonsPlayerData.save(dungeonsPlayerDataFile);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void saveWarsData() {
-        try {
-            warsData.save(warsFile);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -841,6 +811,7 @@ public final class Main extends JavaPlugin {
     @Override
     public void onDisable() {
         if (worldEventManager != null) worldEventManager.shutdown();
+        if (civilizations != null) civilizations.shutdown();
         if (dungeonLootManager != null) dungeonLootManager.removeAll();
         savePlayerData();
         saveQuestData();
@@ -1008,16 +979,6 @@ public final class Main extends JavaPlugin {
         }
     }
 
-    public void saveCivilizationsData() {
-        if (civiliazationData == null || civilizationFile == null) return;
-
-        try {
-            civiliazationData.save(civilizationFile);
-        } catch (IOException e) {
-            getLogger().severe("Could not save civilizations.yml: " + e.getMessage());
-        }
-    }
-
     public QuestStorage getQuestStorage() {
         return questStorage;
     }
@@ -1042,10 +1003,6 @@ public final class Main extends JavaPlugin {
 
     public FileConfiguration getNpcAssignmentsConfig() {
         return npcAssignmentsConfig;
-    }
-
-    public FileConfiguration getCiviliazationData() {
-        return civiliazationData;
     }
 
     public FileConfiguration getOrdersData() {

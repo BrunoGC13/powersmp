@@ -4,6 +4,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import net.tgc.powersmp.Main;
+import net.tgc.powersmp.civilization.Civilization;
 import net.tgc.powersmp.events.RegionProtection;
 import net.tgc.powersmp.events.RewardTable;
 import net.tgc.powersmp.events.SkyPreset;
@@ -358,8 +359,8 @@ public final class HuntEvent extends WorldEvent {
 
     /** Stops friends and second accounts from farming the bounty. Null if the kill counts. */
     private String bountyProblem(Player hunter, Player target) {
-        String civilization = plugin.getPlayerCivilization(target.getUniqueId());
-        if (civilization != null && Objects.equals(civilization, plugin.getPlayerCivilization(hunter.getUniqueId()))) {
+        Civilization civilization = plugin.getCivilizations().manager().of(target);
+        if (civilization != null && civilization.isMember(hunter)) {
             return "for members of the same civilization";
         }
         if (config.getBoolean("block-same-ip", true)

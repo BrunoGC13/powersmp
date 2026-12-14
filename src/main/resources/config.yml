@@ -1,6 +1,9 @@
 # database for cross-server support
 plugin-prefix: "<gray>[<yellow>PowerSMP<gray>] "
 
+# small effects for level-ups, quests, first finds and similar achievements
+moments: true
+
 # economy
 economy: true
 default-balance: 100

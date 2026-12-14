@@ -1,12 +1,10 @@
 package net.tgc.powersmp.skills;
 
 import net.tgc.powersmp.Main;
-import net.tgc.powersmp.civilization.Civilization;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import net.tgc.powersmp.menus.dialog.SkillsDialog;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -30,17 +28,15 @@ public class SkillsManager {
         plugin.savePlayerData();
         celebrateLevelUp(player, skill, newLevel);
 
-        if (!(plugin.getPlayerData().isSet("players." + player.getUniqueId() + ".civilization"))) return;
-        Civilization civ = plugin.getCivilizationRegistry().getCivilization(plugin.getPlayerData().getString("players." + player.getUniqueId() + ".civilization"));
-        plugin.getCivilizationLevelManager().addXP(civ, 1);
+        plugin.getCivilizations().levels().addXp(player, 1);
     }
+
     private void celebrateLevelUp(Player player, Skill skill, int level) {
         player.showTitle(Title.title(
                 Component.empty(),
                 MiniMessage.miniMessage().deserialize("<gold>✦ <white>" + SkillsDialog.Entry.titleOf(skill.getName())
                         + " <gray>is now level <gold><bold>" + level)));
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 25, 0.5, 0.7, 0.5, 0);
+        plugin.getMoments().skillUp(player, skill.getName());
     }
 
     /** A chime at 25%, 50% and 75% that rises in pitch, so players hear a level getting close. */

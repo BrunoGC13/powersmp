@@ -159,6 +159,7 @@ public class CoinsEconomy implements Economy {
         double newBalance = getBalance(player) + amount;
         plugin.getPlayerData().set("players." + player.getUniqueId() + ".coins", newBalance);
         plugin.savePlayerData();
+        if (player.getPlayer() != null) plugin.getMoments().coins(player.getPlayer(), newBalance);
         return new EconomyResponse(amount, newBalance, EconomyResponse.ResponseType.SUCCESS, null);
     }
 

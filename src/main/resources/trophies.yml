@@ -1,0 +1,53 @@
+# Trophies for killing players and bosses, shown in /trophies. Changes need a server restart.
+enabled: true
+
+# Every kill makes a player a little stronger, but each one adds less than the one before.
+# max-bonus is never fully reached. At "half-way" kills, a player has half of it.
+players:
+  # Extra damage with weapons and fists. 0.10 = 10%.
+  max-bonus: 0.10
+  half-way: 40
+  # The same victim only counts again after this many hours.
+  same-victim-hours: 24
+  # Kills needed for each trophy.
+  tiers:
+    1: {kills: 3, name: "<#eab56b>Squire's Chalice", text: "The first names on your blade."}
+    2: {kills: 10, name: "<#c3ccd8>Helm of the Veteran", text: "Taken from those who thought they were safe."}
+    3: {kills: 30, name: "<#f0b52c>Warlord's Crown", text: "No king gave it to you."}
+    4: {kills: 75, name: "<#9d55ea>The Kingslayer", text: "Even crowns end up under your sword."}
+
+bosses:
+  # Less damage taken from monsters and bosses. 0.15 = 15%.
+  max-bonus: 0.15
+  half-way: 15
+  # Everyone who fought within this distance of the boss gets the kill.
+  credit-radius: 64
+  # Kills of one boss needed for its wooden, silver and golden trophy.
+  tiers: [1, 5, 15]
+  # entity = a vanilla mob, mythic-mob = the name of a MythicMobs mob.
+  list:
+    redstone_construct:
+      mythic-mob: Redstone_construct_mob1
+      name: "<#ff6a55>Construct Core"
+      text: "It still ticks."
+    nether:
+      # Enter the boss of the Nether Dungeon here. Empty = turned off.
+      mythic-mob: ""
+      name: "<#ff9310>Infernal Skull"
+      text: "The fire never goes out."
+    wither:
+      entity: WITHER
+      name: "<#d4e8f4>Withered Triumvirate"
+      text: "Three heads, one star."
+    ender_dragon:
+      entity: ENDER_DRAGON
+      name: "<#dd84ff>Head of the Dragon"
+      text: "The End began with you."
+    warden:
+      entity: WARDEN
+      name: "<#1fd8dc>Heart of the Deep"
+      text: "Keep quiet. It is still beating."
+    elder_guardian:
+      entity: ELDER_GUARDIAN
+      name: "<#5fa596>Eye of the Monument"
+      text: "It watches you back."

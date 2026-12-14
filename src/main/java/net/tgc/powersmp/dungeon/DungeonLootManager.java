@@ -108,6 +108,8 @@ public class DungeonLootManager {
         ItemStack reward = rollLoot(lootCfg.getConfigurationSection("loot_table"));
         if (reward == null) return;
 
+        plugin.getMoments().found(player, reward, orb.getLocation().clone().add(0, 0.5, 0));
+        player.playSound(orb.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.7f, 1.4f);
         player.getInventory().addItem(reward);
 
         String displayName = reward.hasItemMeta() && reward.getItemMeta().hasDisplayName()

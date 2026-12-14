@@ -26,7 +26,8 @@ public class UniversalBlockBreakListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    // Without ignoreCancelled, protected blocks would give their drops without breaking.
+    @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent e) {
 
         Player player = e.getPlayer();

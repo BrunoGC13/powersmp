@@ -2,11 +2,9 @@ package net.tgc.powersmp.levelSystem;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.tgc.powersmp.Main;
-import net.tgc.powersmp.civilization.Civilization;
 import net.tgc.powersmp.player.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
@@ -45,11 +43,11 @@ public class LevelManager {
 
         plugin.savePlayerData();
 
-        // Nachricht + Sound
+        // Nachricht + Effekt
         player.sendMessage(mm.deserialize(prefix
                 + "<green>Level Up! <white>You are now <green>Level " + newLevel
                 + "<white>! (<gold>+" + String.format("%.2f", coins) + " Coins<white>)"));
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+        plugin.getMoments().levelUp(player, newLevel);
 
         // Perk-Nachricht falls vorhanden
         String perkMsg = getPerkMessage(newLevel);
@@ -57,9 +55,7 @@ public class LevelManager {
             player.sendMessage(mm.deserialize(prefix + perkMsg));
         }
 
-        if (!(plugin.getPlayerData().isSet("players." + player.getUniqueId() + ".civilization"))) return;
-        Civilization civ = plugin.getCivilizationRegistry().getCivilization(plugin.getPlayerData().getString("players." + player.getUniqueId() + ".civilization"));
-        plugin.getCivilizationLevelManager().addXP(civ, 1);
+        plugin.getCivilizations().levels().addXp(player, 1);
     }
 
     private void applyLevelPerks(Player player, int level) {

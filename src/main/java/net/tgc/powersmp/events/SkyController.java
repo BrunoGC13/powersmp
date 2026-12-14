@@ -14,6 +14,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,6 +27,17 @@ public final class SkyController implements Listener {
 
     private final Set<UUID> affected = new HashSet<>();
     private final Map<UUID, WorldBorder> tints = new HashMap<>();
+    private final Map<UUID, Moment> moments = new HashMap<>();
+
+    /** A running sky animation. It stores the distance to the normal sky, so both can change at once. */
+    private static final class Moment {
+        private List<SkyFrame> frames;
+        private int frame;
+        private int elapsed;
+        private double from;
+        private double to;
+        private double offset;
+    }
 
     private World world;
     private SkyPreset preset;
@@ -54,7 +66,29 @@ public final class SkyController implements Listener {
         chooseDirection();
     }
 
-    /** Gives every player their real sky back at once. */
+    /**
+     * Plays a short sky animation for one player, on top of a running event if there is one.
+     * A new animation continues from where the previous one was.
+     */
+    public void playMoment(Player player, List<SkyFrame> frames) {
+        if (frames.isEmpty()) return;
+        Moment moment = moments.computeIfAbsent(player.getUniqueId(), id -> new Moment());
+        moment.frames = List.copyOf(frames);
+        moment.frame = 0;
+        beginFrame(player, moment);
+    }
+
+    /** Ends everything at once, for when the plugin is turned off. */
+    public void shutdown() {
+        for (UUID id : moments.keySet()) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) player.resetPlayerTime();
+        }
+        moments.clear();
+        resetAll();
+    }
+
+    /** Ends the event sky for every player at once. */
     public void resetAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             restore(player);
@@ -108,6 +142,53 @@ public final class SkyController implements Listener {
     }
 
     private void step() {
+        stepEvent();
+        stepMoments();
+    }
+
+    private void stepMoments() {
+        moments.entrySet().removeIf(entry -> {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            Moment moment = entry.getValue();
+            if (player == null) return true;
+
+            SkyFrame frame = moment.frames.get(moment.frame);
+            moment.elapsed += STEP_TICKS;
+            double progress = Math.min(1, moment.elapsed / (double) Math.max(1, frame.ticks()));
+            moment.offset = moment.from + (moment.to - moment.from) * progress;
+
+            if (progress >= 1 && ++moment.frame >= moment.frames.size()) {
+                // While an event runs, its next step takes over again.
+                if (!affected.contains(player.getUniqueId())) player.resetPlayerTime();
+                return true;
+            }
+            long shown = normalTime(player) + Math.round(moment.offset);
+            // Negative on the first day of a world; whole days can be added without a visible change.
+            player.setPlayerTime(shown < 0 ? shown + DAY * 8 : shown, false);
+            if (progress >= 1) beginFrame(player, moment);
+            return false;
+        });
+    }
+
+    private void beginFrame(Player player, Moment moment) {
+        SkyFrame frame = moment.frames.get(moment.frame);
+        moment.elapsed = 0;
+        moment.from = moment.offset;
+        if (frame.dayTime() == SkyFrame.REAL) {
+            moment.to = 0;
+            return;
+        }
+        // Take the shorter way around the clock.
+        long distance = Math.floorMod(frame.dayTime() - normalTime(player) - Math.round(moment.from), DAY);
+        moment.to = moment.from + (distance > DAY / 2 ? distance - DAY : distance);
+    }
+
+    /** The time the player would see without an animation. */
+    private long normalTime(Player player) {
+        return preset != null && player.getWorld().equals(world) ? shownTime() : player.getWorld().getFullTime();
+    }
+
+    private void stepEvent() {
         if (preset == null) return;
 
         double change = STEP_TICKS / FADE_TICKS;
@@ -122,6 +203,7 @@ public final class SkyController implements Listener {
             if (affected.add(player.getUniqueId())) {
                 player.setPlayerWeather(preset.storm() ? WeatherType.DOWNFALL : WeatherType.CLEAR);
             }
+            if (moments.containsKey(player.getUniqueId())) continue;
             if (player.getPlayerTime() != shown || player.isPlayerTimeRelative()) {
                 player.setPlayerTime(shown, false);
             }
@@ -146,7 +228,7 @@ public final class SkyController implements Listener {
 
     private void restore(Player player) {
         if (affected.remove(player.getUniqueId())) {
-            player.resetPlayerTime();
+            if (!moments.containsKey(player.getUniqueId())) player.resetPlayerTime();
             player.resetPlayerWeather();
         }
     }
@@ -154,6 +236,7 @@ public final class SkyController implements Listener {
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
         clearTint(event.getPlayer());
+        if (moments.remove(event.getPlayer().getUniqueId()) != null) event.getPlayer().resetPlayerTime();
         if (!event.getPlayer().getWorld().equals(world)) {
             restore(event.getPlayer());
         }
@@ -163,5 +246,6 @@ public final class SkyController implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         affected.remove(event.getPlayer().getUniqueId());
         tints.remove(event.getPlayer().getUniqueId());
+        moments.remove(event.getPlayer().getUniqueId());
     }
 }

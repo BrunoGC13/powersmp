@@ -79,6 +79,8 @@ public class QuestService {
         storage.setProgress(uuid, treeKey, current + 1);
         storage.save();
 
+        plugin.getMoments().halfway(player, current, current + 1, required);
+
         if (current + 1 >= required) {
             String currentQuestId = storage.getActiveQuest(uuid, treeKey);
             completeQuest(player, uuid, treeKey, currentQuestId);
@@ -118,11 +120,13 @@ public class QuestService {
             storage.setProgress(uuid, treeKey, 0);
 
             player.sendMessage(MM.deserialize(PREFIX + "Next Quest: <green>" + nextQuestName));
+            plugin.getMoments().questDone(player);
         } else {
             storage.setActiveQuest(uuid, treeKey, "COMPLETED");
             storage.setProgress(uuid, treeKey, 0);
 
             player.sendMessage(MM.deserialize(PREFIX + "You've completed the entire <yellow>" + treeKey + " <white>quest tree!"));
+            plugin.getMoments().questLineDone(player, plugin.getQuestData().getString("quests." + treeKey + ".name", treeKey));
         }
 
         levelManager.addXp(player, 10);

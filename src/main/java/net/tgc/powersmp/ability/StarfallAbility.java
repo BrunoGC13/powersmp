@@ -3,15 +3,14 @@ package net.tgc.powersmp.ability;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.tgc.powersmp.Main;
+import net.tgc.powersmp.ability.starfall.StarfallStrike;
 import net.tgc.powersmp.api.ability.Ability;
 import net.tgc.powersmp.api.ability.AbilityContext;
 import net.tgc.powersmp.api.ability.AbilityTrigger;
-import net.tgc.powersmp.events.meteor.MeteorFlight;
 import org.bukkit.FluidCollisionMode;
+import org.bukkit.HeightMap;
 import org.bukkit.Location;
-import org.bukkit.Sound;
-import org.bukkit.entity.Enemy;
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.RayTraceResult;
@@ -20,8 +19,6 @@ import java.util.Set;
 
 public class StarfallAbility implements Ability {
     private static final double RANGE = 40;
-    private static final double RADIUS = 4;
-    private static final double DAMAGE = 12;
 
     @Override public String getId() { return "starfall"; }
     @Override public String getDisplayName() { return "Starfall"; }
@@ -34,29 +31,25 @@ public class StarfallAbility implements Ability {
         Player player = context.getPlayer();
         if (context.getEvent() instanceof PlayerInteractEvent event) event.setCancelled(true);
 
-        Location target = findTarget(player);
-        player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.6f, 1.6f);
         player.sendActionBar(Component.text("☄ Starfall!", NamedTextColor.GOLD));
-
-        MeteorFlight.launch(Main.getInstance(), target, 1f, 25, 30, () -> {
-            if (!player.isOnline()) return;
-            for (LivingEntity entity : target.getNearbyLivingEntities(RADIUS)) {
-                // Normal player damage, so safe zones and AFK protection still apply.
-                if (!entity.equals(player) && (entity instanceof Enemy || entity instanceof Player)) {
-                    entity.damage(DAMAGE, player);
-                }
-            }
-        });
+        StarfallStrike.launch(Main.getInstance(), player, findTarget(player));
     }
 
     private static Location findTarget(Player player) {
-        RayTraceResult hit = player.getWorld().rayTraceBlocks(
+        World world = player.getWorld();
+        RayTraceResult hit = world.rayTraceBlocks(
                 player.getEyeLocation(), player.getEyeLocation().getDirection(), RANGE, FluidCollisionMode.NEVER, true);
-        if (hit != null) return hit.getHitPosition().toLocation(player.getWorld());
+        // The nether has a roof, so the highest block would be above it.
+        if (world.getEnvironment() == World.Environment.NETHER) {
+            return hit != null ? hit.getHitPosition().toLocation(world) : player.getLocation();
+        }
 
         // Looking at the sky: drop it on the ground in front of the player.
-        Location ahead = player.getLocation().add(player.getLocation().getDirection().setY(0).multiply(15));
-        ahead.setY(player.getWorld().getHighestBlockYAt(ahead) + 1);
-        return ahead;
+        Location target = hit != null
+                ? hit.getHitPosition().toLocation(world)
+                : player.getLocation().add(player.getLocation().getDirection().setY(0).multiply(15));
+        // It comes from the sky, so it hits the first thing in its way: roofs protect what is below.
+        target.setY(world.getHighestBlockYAt(target, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1);
+        return target;
     }
 }
