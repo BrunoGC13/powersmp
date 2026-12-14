@@ -6,6 +6,8 @@ import net.tgc.powersmp.Main;
 import net.tgc.powersmp.api.ability.Ability;
 import net.tgc.powersmp.api.ability.AbilityContext;
 import net.tgc.powersmp.api.ability.AbilityTrigger;
+import net.tgc.powersmp.item.growth.GearGrowth;
+import net.tgc.powersmp.item.weapons.EmberBlade;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -13,6 +15,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -23,12 +26,13 @@ import java.util.UUID;
 /**
  * Launches a traveling bolt of fire in the player's look direction.
  * Ignites and damages every entity it passes through (each hit once).
- * Costs 15 power, 5-second cooldown.
+ * Costs 15 power, 5-second cooldown. A leveled Ember Blade makes it stronger.
  */
 public class InfernoSurgeAbility implements Ability {
 
     private static final int    RANGE_BLOCKS = 16;
     private static final double HIT_RADIUS   = 1.5;
+    private static final double DAMAGE       = 4;
     private static final int    FIRE_TICKS   = 100; // 5 seconds
 
     @Override public String getId()          { return "inferno_surge"; }
@@ -38,8 +42,23 @@ public class InfernoSurgeAbility implements Ability {
     @Override public long getCooldownTicks() { return 100; }
 
     @Override
+    public long getCooldownTicks(ItemStack item) {
+        if (!(GearGrowth.of(item) instanceof EmberBlade blade)) return getCooldownTicks();
+        return Math.max(20, Math.round(getCooldownTicks() - blade.surgeCooldown(levelOf(item)) * 20));
+    }
+
+    private static int levelOf(ItemStack item) {
+        return Main.getInstance().getGearGrowth().level(item);
+    }
+
+    @Override
     public void execute(AbilityContext ctx) {
         Player player = ctx.getPlayer();
+        // Other swords can have this ability too, through a gem. They stay at the normal values.
+        EmberBlade blade = GearGrowth.of(ctx.getItem()) instanceof EmberBlade found ? found : null;
+        int level = levelOf(ctx.getItem());
+        int range = RANGE_BLOCKS + (blade == null ? 0 : blade.surgeRange(level));
+        double damage = DAMAGE + (blade == null ? 0 : blade.surgeDamage(level));
 
         if (ctx.getEvent() instanceof PlayerInteractEvent e) e.setCancelled(true);
 
@@ -55,7 +74,7 @@ public class InfernoSurgeAbility implements Ability {
 
             @Override
             public void run() {
-                if (step > RANGE_BLOCKS) { cancel(); return; }
+                if (step > range) { cancel(); return; }
 
                 Location point = origin.clone().add(dir.clone().multiply(step));
 
@@ -75,7 +94,7 @@ public class InfernoSurgeAbility implements Ability {
                     if (entity == player || !(entity instanceof LivingEntity living)) continue;
                     if (!hit.add(entity.getUniqueId())) continue; // each entity hit once
                     living.setFireTicks(FIRE_TICKS);
-                    living.damage(4.0, player);
+                    living.damage(damage, player);
                     entity.getWorld().spawnParticle(Particle.LAVA, entity.getLocation().add(0, 1, 0),
                             8, 0.3, 0.3, 0.3, 0.1);
                 }

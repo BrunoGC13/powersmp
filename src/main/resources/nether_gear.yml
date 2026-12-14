@@ -1,0 +1,27 @@
+# Nether gear grows while it is used. Changes need a server restart.
+# All bonuses are per level above 1, so a level 10 item has them 9 times.
+
+max-level: 10
+
+# From one level to the next costs xp × current level.
+# Example for the blade: 30 to reach level 2, 60 more for level 3, 1350 in total for level 10.
+
+ember_blade:
+  xp: 30            # 1 XP per hit on a monster or player
+  kill-xp: 3        # extra XP for a kill
+  damage: 0.3
+  surge-damage: 0.4
+  surge-range: 1    # blocks
+  surge-cooldown: 0.2 # seconds less
+
+primal_ember_pickaxe:
+  xp: 80            # 1 XP per swing, no matter how many blocks break
+  speed: 1.25       # like Efficiency. At level 10 stone breaks instantly.
+  unbreaking-levels: [4, 8]
+  fortune-levels: [10]
+
+fire_sword:
+  xp: 8             # 1 XP per fireball that hits
+  damage: 0.5
+  cooldown: 0.1     # seconds less
+  power: 1          # less power per shot

@@ -102,6 +102,16 @@ public class Moments {
         });
     }
 
+    /** @param name MiniMessage name of the item */
+    public void gearLevelUp(Player player, String name, int level) {
+        play(player, Weight.LEVEL, () -> {
+            subtitle(player, MM.deserialize(name + " <gray>is now level <white>" + level));
+            sound(player, Sound.BLOCK_SMITHING_TABLE_USE, 0.8f, 0.9f);
+            sound(player, Sound.ITEM_FIRECHARGE_USE, 0.5f, 1.3f);
+            player.spawnParticle(Particle.FLAME, player.getLocation().add(0, 1, 0), 25, 0.4, 0.5, 0.4, 0.03);
+        });
+    }
+
     // ── Quests and objectives ────────────────────────────────────────────────
 
     /** One quiet note at half of a longer task. */

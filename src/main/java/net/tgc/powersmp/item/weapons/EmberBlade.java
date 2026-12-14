@@ -5,13 +5,17 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.tgc.powersmp.Main;
 import net.tgc.powersmp.ability.InfernoSurgeAbility;
 import net.tgc.powersmp.api.ability.AbilityLoreHelper;
 import net.tgc.powersmp.api.item.CustomItem;
+import net.tgc.powersmp.item.growth.GearGrowth;
+import net.tgc.powersmp.item.growth.GrowingItem;
 import net.tgc.powersmp.other.FontIcon;
 import net.tgc.powersmp.other.Helper;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -22,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @SuppressWarnings("UnstableApiUsage")
-public class EmberBlade extends CustomItem {
+public class EmberBlade extends CustomItem implements GrowingItem {
 
     public EmberBlade(Plugin plugin) {
         super(new NamespacedKey(plugin, "ember_blade"), List.of(new InfernoSurgeAbility()));
@@ -69,6 +73,36 @@ public class EmberBlade extends CustomItem {
         meta.lore(lore);
         stack.setItemMeta(meta);
         stack.setData(DataComponentTypes.ITEM_MODEL, Key.key("powersmp", "ember_blade"));
-        return stack;
+        return Main.getInstance().getGearGrowth().prepare(stack, this);
+    }
+
+    @Override public String growthId() { return "ember_blade"; }
+    @Override public String growthName() { return "<gold>Ember Blade"; }
+
+    @Override
+    public void applyLevel(ItemStack stack, ItemMeta meta, int level) {
+        GearGrowth.setAttribute(stack, meta, Attribute.ATTACK_DAMAGE,
+                Main.getInstance().getGearGrowth().bonus(this, "damage", 0.3, level));
+    }
+
+    @Override
+    public List<String> bonuses(int level) {
+        if (level <= 1) return List.of();
+        return List.of("<white>+" + GearGrowth.number(Main.getInstance().getGearGrowth().bonus(this, "damage", 0.3, level)) + " <gray>attack damage",
+                "Inferno Surge: <white>+" + GearGrowth.number(surgeDamage(level)) + " <gray>damage, <white>+" + surgeRange(level)
+                        + " <gray>range, <white>-" + GearGrowth.number(surgeCooldown(level)) + "s <gray>cooldown");
+    }
+
+    public double surgeDamage(int level) {
+        return Main.getInstance().getGearGrowth().bonus(this, "surge-damage", 0.4, level);
+    }
+
+    public int surgeRange(int level) {
+        return (int) Main.getInstance().getGearGrowth().bonus(this, "surge-range", 1, level);
+    }
+
+    /** Seconds less. */
+    public double surgeCooldown(int level) {
+        return Main.getInstance().getGearGrowth().bonus(this, "surge-cooldown", 0.2, level);
     }
 }

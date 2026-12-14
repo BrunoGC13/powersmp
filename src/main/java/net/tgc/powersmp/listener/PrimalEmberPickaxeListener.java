@@ -8,6 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -24,6 +25,9 @@ public class PrimalEmberPickaxeListener implements Listener {
     public PrimalEmberPickaxeListener(Main plugin) {
         this.plugin = plugin;
     }
+
+    /** Netherrack is the softest block that counts. */
+    private static final float MIN_TRAINING_HARDNESS = 0.4f;
 
     private boolean internalBreak = false;
 
@@ -59,7 +63,7 @@ public class PrimalEmberPickaxeListener implements Listener {
 
             for (Block block : get3x3Blocks(center, player)) {
 
-                if (block.getType().isAir()) {
+                if (!canBreak(block)) {
                     continue;
                 }
 
@@ -76,6 +80,19 @@ public class PrimalEmberPickaxeListener implements Listener {
         } finally {
             internalBreak = false;
         }
+
+        // Grass and other soft blocks break without effort, so they do not train the pickaxe.
+        if (center.getType().getHardness() >= MIN_TRAINING_HARDNESS) {
+            plugin.getGearGrowth().use(player, item, 1);
+        }
+    }
+
+    /** Leaves out air, water, unbreakable blocks such as bedrock, and blocks with content such as chests. */
+    private static boolean canBreak(Block block) {
+        return !block.getType().isAir()
+                && !block.isLiquid()
+                && block.getType().getHardness() >= 0
+                && !(block.getState(false) instanceof TileState);
     }
 
     private List<Block> get3x3Blocks(Block center, Player player) {

@@ -69,6 +69,8 @@ import net.tgc.powersmp.listener.dialogs.MenuDialogListener;
 import net.tgc.powersmp.streak.LoginStreakManager;
 import net.tgc.powersmp.trophy.TrophyManager;
 import net.tgc.powersmp.moments.MomentListener;
+import net.tgc.powersmp.item.growth.GearGrowth;
+import net.tgc.powersmp.item.growth.GearListener;
 import net.tgc.powersmp.moments.Moments;
 import net.tgc.powersmp.command.TrophyCommand;
 import net.tgc.powersmp.objectives.NpcAssignmentListener;
@@ -182,6 +184,7 @@ public final class Main extends JavaPlugin {
     private LoginStreakManager loginStreakManager;
     private TrophyManager trophyManager;
     private Moments moments;
+    private GearGrowth gearGrowth;
 
     private File specialLocationsFile;
     private FileConfiguration specialLocationsData;
@@ -286,6 +289,8 @@ public final class Main extends JavaPlugin {
         moments = new Moments(this);
         getServer().getPluginManager().registerEvents(new MomentListener(this), this);
         CustomItemRegistry.getInstance().setPlugin(this);
+        gearGrowth = new GearGrowth(this);
+        getServer().getPluginManager().registerEvents(new GearListener(gearGrowth), this);
 
         commandManager = new CommandManager(this);
         questStorage = new QuestStorage(this);
@@ -714,6 +719,10 @@ public final class Main extends JavaPlugin {
 
     public LoginStreakManager getLoginStreakManager() {
         return loginStreakManager;
+    }
+
+    public GearGrowth getGearGrowth() {
+        return gearGrowth;
     }
 
     public Moments getMoments() {

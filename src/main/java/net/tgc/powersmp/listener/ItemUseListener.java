@@ -54,12 +54,13 @@ public class ItemUseListener implements Listener {
             Ability ability = registry.get(id);
             if (ability == null || !ability.getTriggers().contains(trigger)) continue;
             if (cooldowns.isOnCooldown(player, id)) continue;
-            if (!PowerManager.consumePower(player, ability.getPowerCost())) continue;
+            if (!PowerManager.consumePower(player, ability.getPowerCost(item))) continue;
 
-            ability.execute(new AbilityContext(player, trigger, event));
+            ability.execute(new AbilityContext(player, trigger, event, item));
 
-            if (ability.getCooldownTicks() > 0) {
-                cooldowns.setCooldown(player, id, ability.getCooldownTicks());
+            long cooldown = ability.getCooldownTicks(item);
+            if (cooldown > 0) {
+                cooldowns.setCooldown(player, id, cooldown);
             }
         }
     }
